@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GentilTech Search</title>
+    <style>
+        :root {
+            --color-bg-primary: #ffffff;
+            --color-bg-secondary: #f8f9fa;
+            --color-text-primary: #202124;
+            --color-text-secondary: #5f6368;
+            --color-border: #dfe1e5;
+            --color-border-hover: #dadce0;
+            --color-link: #1a0dab;
+            --color-visited: #681da8;
+            --color-accent: #1a73e8;
+            --color-accent-hover: #1765cc;
+            --shadow-sm: 0 1px 6px rgba(32,33,36,.28);
+            --shadow-md: 0 4px 12px rgba(32,33,36,.15);
+            --shadow-lg: 0 8px 24px rgba(32,33,36,.20);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --color-bg-primary: #202124;
+                --color-bg-secondary: #303134;
+                --color-text-primary: #e8eaed;
+                --color-text-secondary: #9aa0a6;
+                --color-border: #5f6368;
+                --color-border-hover: #9aa0a6;
+                --color-link: #8ab4f8;
+                --color-visited: #c58af9;
+                --color-accent: #8ab4f8;
+                --color-accent-hover: #aecbfa;
+                --shadow-sm: 0 1px 6px rgba(0,0,0,.5);
+                --shadow-md: 0 4px 12px rgba(0,0,0,.6);
+                --shadow-lg: 0 8px 24px rgba(0,0,0,.7);
+            }
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+            background-color: var(--color-bg-primary);
+            color: var(--color-text-primary);
+            min-height: 100vh;
+            transition: background-color 0.3s ease;
+        }
+
+        /* Header - Results State */
+        .header-results {
+            display: none;
+            padding: 12px 20px;
+            border-bottom: 1px solid var(--color-border);
+            background-color: var(--color-bg-primary);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .header-results.active {
+            display: flex;
+        }
+
+        .logo-small {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--color-text-primary);
+            white-space: nowrap;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .logo-small .tech {
+            color: var(--color-accent);
+        }
+
+        .search-container-header {
+            flex: 1;
+            max-width: 690px;
+            position: relative;
+        }
+
+        /* Container - Home State */
+        .container-home {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container-home.hidden {
+            display: none;
+        }
+
+        /* Logo Container */
+        .logo-container {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .logo-image-container {
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            max-width: 400px;
+            width: 100%;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .logo-image {
+            max-width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        /* Search Box */
+        .search-box {
+            width: 100%;
+            max-width: 584px;
+            margin-bottom: 28px;
+        }
+
+        .search-input-wrapper {
+            display: flex;
+            align-items: center;
+            border: 1px solid var(--color-border);
+            border-radius: 24px;
+            padding: 12px 16px;
+            background-color: var(--color-bg-primary);
+            box-shadow: var(--shadow-sm);
+            transition: box-shadow 0.3s ease, border-color 0.3s ease;
+            height: 48px;
+        }
+
+        .search-input-wrapper:hover {
+            border-color: var(--color-border-hover);
+            box-shadow: 0 2px 8px rgba(32,33,36,.28);
+        }
+
+        /* Focus State for UX */
+        .search-input-wrapper:focus-within {
+            border: 1px solid var(--color-accent);
+            box-shadow: 0 2px 8px rgba(32,33,36,.28);
+        }
+
+        .search-icon {
+            width: 20px;
+            height: 20px;
+            margin-right: 12px;
+            opacity: 0.6;
+        }
+
+        .search-input {
+            flex: 1;
+            border: none;
+            outline: none;
+            font-size: 16px;
+            background: transparent;
+            color: var(--color-text-primary);
+        }
+
+        .search-input::placeholder {
+            color: var(--color-text-secondary);
+        }
+
+        .search-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.2s ease;
+            padding: 0;
+        }
+
+        .icon-btn:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .icon-btn:hover {
+                background-color: rgba(255, 255, 255, 0.1);
+            }
+        }
+
+        .icon-btn.recording {
+            background-color: rgba(234, 67, 53, 0.1);
+        }
+
+        .icon-btn svg {
+            width: 20px;
+            height: 20px;
+            fill: var(--color-text-secondary);
+        }
+
+        .icon-btn.recording svg {
+            fill: #ea4335;
+        }
+
+        /* Buttons */
+        .button-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            font-size: 14px;
+            cursor: pointer;
+            background-color: var(--color-bg-secondary);
+            color: var(--color-text-primary);
+            transition: all 0.2s ease; /* Smooth transition for hover */
+            white-space: nowrap;
+            border: 1px solid transparent;
+        }
+
+        /* UX Enhancement: Hover Effect for Buttons */
+        .btn:hover {
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            background-color: var(--color-bg-primary);
+            border-color: var(--color-border);
+            transform: translateY(-1px);
+        }
+
+        /* Tabs Navigation */
+        .tabs-nav {
+            display: none;
+            border-bottom: 1px solid var(--color-border);
+            padding: 0 20px;
+            background-color: var(--color-bg-primary);
+            overflow-x: auto;
+            white-space: nowrap;
+        }
+
+        .tabs-nav.active {
+            display: block;
+        }
+
+        .tabs-list {
+            display: flex;
+            gap: 24px;
+            list-style: none;
+        }
+
+        .tab-item {
+            padding: 12px 0;
+            cursor: pointer;
+            color: var(--color-text-secondary);
+            font-size: 14px;
+            border-bottom: 3px solid transparent;
+            transition: color 0.2s ease, border-color 0.2s ease;
+            user-select: none;
+        }
+
+        .tab-item:hover {
+            color: var(--color-text-primary);
+        }
+
+        .tab-item.active {
+            color: var(--color-accent);
+            border-bottom-color: var(--color-accent);
+        }
+
+        /* Results Container */
+        .results-container {
+            display: none;
+            max-width: 690px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .results-container.active {
+            display: block;
+        }
+
+        /* UX Enhancement: Result Item Cards */
+        .result-item {
+            margin-bottom: 16px;
+            padding: 16px;
+            border-radius: 8px;
+            background-color: var(--color-bg-primary);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            border: 1px solid transparent;
+        }
+
+        .result-item:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+            border-color: var(--color-border);
+        }
+
+        .result-url {
+            font-size: 14px;
+            color: var(--color-text-secondary);
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .result-favicon {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+        }
+
+        .result-title {
+            font-size: 20px;
+            color: var(--color-link);
+            margin-bottom: 4px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .result-title:visited {
+            color: var(--color-visited);
+        }
+
+        .result-title:hover {
+            text-decoration: underline;
+        }
+
+        .result-description {
+            font-size: 14px;
+            color: var(--color-text-secondary);
+            line-height: 1.6;
+        }
+
+        /* New Action Card (For Antivirus, News, Shopping) */
+        .action-card {
+            background-color: var(--color-bg-primary);
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            padding: 32px;
+            text-align: center;
+            max-width: 500px;
+            margin: 40px auto;
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .action-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .action-card h3 {
+            margin-bottom: 12px;
+            color: var(--color-text-primary);
+        }
+
+        .action-card p {
+            color: var(--color-text-secondary);
+            margin-bottom: 24px;
+            line-height: 1.5;
+        }
+
+        .action-btn {
+            background-color: var(--color-accent);
+            color: white;
+            padding: 10px 24px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-weight: 500;
+            display: inline-block;
+            transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+        }
+
+        .action-btn:hover {
+            background-color: var(--color-accent-hover);
+            box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+            transform: translateY(-1px);
+        }
+
+        /* Profile Button */
+        .profile-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--color-accent);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.2s ease;
+        }
+
+        .profile-btn:hover {
+            background-color: var(--color-accent-hover);
+        }
+
+        .top-nav {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            z-index: 1000;
+        }
+
+        .top-nav-link {
+            color: var(--color-text-primary);
+            text-decoration: none;
+            font-size: 14px;
+            opacity: 0.8;
+            transition: opacity 0.2s ease;
+        }
+
+        .top-nav-link:hover {
+            opacity: 1;
+            text-decoration: underline;
+        }
+
+        /* --- STILI PER MENU APP (GOOGLE STYLE) --- */
+        .app-launcher-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .apps-btn {
+            width: 40px;
+            height: 40px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.2s ease;
+            fill: var(--color-text-secondary);
+        }
+
+        .apps-btn:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+            fill: var(--color-text-primary);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .apps-btn:hover {
+                background-color: rgba(255, 255, 255, 0.1);
+            }
+        }
+
+        .apps-dropdown {
+            display: none;
+            position: absolute;
+            top: 50px;
+            right: -10px;
+            width: 300px;
+            background-color: var(--color-bg-primary);
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            box-shadow: var(--shadow-lg);
+            padding: 20px;
+            z-index: 2000;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            justify-content: center;
+        }
+
+        .apps-dropdown.active {
+            display: grid;
+        }
+
+        .app-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+            color: var(--color-text-primary);
+            position: relative; /* Per il tooltip */
+            padding: 8px;
+            border-radius: 8px;
+            transition: background-color 0.2s ease;
+        }
+
+        .app-item:hover {
+            background-color: var(--color-bg-secondary);
+        }
+
+        .app-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* Colori Specifici per le App */
+        .icon-tw { background-color: #4285f4; } /* TinyWow Blue */
+        .icon-ts { background-color: #673ab7; } /* TurboScribe Indigo */
+        .icon-cl { background-color: #0f9d58; } /* Cleanup Green */
+        .icon-ni { background-color: #f57c00; } /* Ninite Orange */
+        .icon-to { background-color: #795548; } /* Toffee Brown */
+        .icon-tm { background-color: #263238; } /* TempMail Dark */
+        .icon-il { background-color: #db4437; } /* iLovePDF Red */
+
+        .app-name-tooltip {
+            position: absolute;
+            bottom: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.2s ease, visibility 0.2s ease;
+            pointer-events: none;
+            z-index: 2001;
+        }
+
+        .app-item:hover .app-name-tooltip {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* --- STILI SEZIONE DEV --- */
+        .app-separator {
+            grid-column: 1 / -1; /* Occupa tutte le colonne della griglia */
+            height: 1px;
+            background-color: var(--color-border);
+            margin: 10px 0;
+            width: 100%;
+        }
+
+        .app-section-title {
+            grid-column: 1 / -1; /* Occupa tutte le colonne della griglia */
+            font-size: 13px;
+            font-weight: bold;
+            color: var(--color-text-secondary);
+            text-align: left;
+            padding-left: 10px;
+            margin-bottom: -5px; /* Avvicina le icone sottostanti al titolo */
+        }
+
+        .icon-chef { 
+            background-color: var(--color-bg-secondary); 
+            border: 1px solid var(--color-border);
+            font-size: 32px !important; /* Forza l'ingrandimento dell'emoji */
+        }
+        
+        @media (prefers-color-scheme: dark) {
+            .icon-chef { background-color: #303134; }
+        }
+        /* --- FINE STILI SEZIONE DEV --- */
+
+        /* --- FINE STILI MENU APP --- */
+
+        /* Footer */
+        .footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: var(--color-bg-secondary);
+            border-top: 1px solid var(--color-border);
+            padding: 16px 20px;
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+
+        .footer.hidden {
+            display: none;
+        }
+
+        .footer-link {
+            color: var(--color-text-secondary);
+            text-decoration: none;
+            font-size: 14px;
+            transition: color 0.2s ease;
+        }
+
+        .footer-link:hover {
+            color: var(--color-text-primary);
+            text-decoration: underline;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .logo-image-container {
+                max-width: 300px;
+            }
+
+            .header-results {
+                flex-wrap: wrap;
+                gap: 12px;
+            }
+
+            .search-container-header {
+                width: 100%;
+                order: 3;
+            }
+
+            .tabs-list {
+                gap: 16px;
+            }
+
+            .top-nav {
+                /* Keep top nav visible on mobile for app access, simplified */
+                gap: 8px;
+            }
+            
+            .apps-dropdown {
+                width: 260px;
+                right: -40px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Navigation -->
+    <div class="top-nav">
+        <a href="https://bytestoretech.sumupstore.com/" target="_blank" class="top-nav-link">Negozio</a>
+        <a href="https://nperf.com/it/" target="_blank" class="top-nav-link">TestRete</a>
+        
+        <!-- App Grid Launcher -->
+        <div class="app-launcher-container" id="appLauncher">
+            <button class="apps-btn" onclick="toggleAppMenu()" title="App GentilTech">
+                <svg viewBox="0 0 24 24" width="24" height="24">
+                    <path d="M6,8c1.1,0 2-0.9 2-2s-0.9-2-2-2s-2,0.9-2,2S4.9,8,6,8z M12,20c1.1,0 2-0.9 2-2s-0.9-2-2-2s-2,0.9-2,2S10.9,20,12,20z M6,20c1.1,0 2-0.9 2-2s-0.9-2-2-2s-2,0.9-2,2S4.9,20,6,20z M6,14c1.1,0 2-0.9 2-2s-0.9-2-2-2s-2,0.9-2,2S4.9,14,6,14z M12,14c1.1,0 2-0.9 2-2s-0.9-2-2-2s-2,0.9-2,2S10.9,14,12,14z M18,8c1.1,0 2-0.9 2-2s-0.9-2-2-2s-2,0.9-2,2S16.9,8,18,8z M18,14c1.1,0 2-0.9 2-2s-0.9-2-2-2s-2,0.9-2,2S16.9,14,18,14z M18,20c1.1,0 2-0.9 2-2s-0.9-2-2-2s-2,0.9-2,2S16.9,20,18,20z M12,8c1.1,0 2-0.9 2-2s-0.9-2-2-2s-2,0.9-2,2S10.9,8,12,8z"/>
+                </svg>
+            </button>
+            <div class="apps-dropdown" id="appsDropdown">
+                <!-- App Principali -->
+                <a href="https://tinywow.com/" target="_blank" class="app-item">
+                    <div class="app-icon icon-tw">ti</div>
+                    <span class="app-name-tooltip">TinyWow</span>
+                </a>
+                <a href="https://turboscribe.ai/it/" target="_blank" class="app-item">
+                    <div class="app-icon icon-ts">tu</div>
+                    <span class="app-name-tooltip">TurboScribe</span>
+                </a>
+                <a href="https://cleanup.pictures/" target="_blank" class="app-item">
+                    <div class="app-icon icon-cl">cl</div>
+                    <span class="app-name-tooltip">Cleanup.pictures</span>
+                </a>
+                <a href="https://ninite.com/" target="_blank" class="app-item">
+                    <div class="app-icon icon-ni">ni</div>
+                    <span class="app-name-tooltip">Ninite</span>
+                </a>
+                <a href="https://toffeeshare.com/" target="_blank" class="app-item">
+                    <div class="app-icon icon-to">to</div>
+                    <span class="app-name-tooltip">ToffeeShare</span>
+                </a>
+                <a href="https://temp-mail.org/it/" target="_blank" class="app-item">
+                    <div class="app-icon icon-tm">te</div>
+                    <span class="app-name-tooltip">Temp Mail</span>
+                </a>
+                <a href="https://www.ilovepdf.com/it" target="_blank" class="app-item">
+                    <div class="app-icon icon-il">il</div>
+                    <span class="app-name-tooltip">iLovePDF</span>
+                </a>
+				<a href="https://bytestoretech-cmyk.github.io/gmbst/" target="_blank" class="app-item">
+                    <div class="app-icon icon-chef">🌤️</div>
+                    <span class="app-name-tooltip">Meteo</span>
+                </a>
+				
+                <!-- Separatore e Categoria Dev -->
+                <div class="app-separator"></div>
+                <div class="app-section-title">In Sviluppo</div>
+
+                <!-- App Sezione Dev -->
+                <a href="https://gemini.google.com/share/0ce1376ab974" target="_blank" class="app-item">
+                    <div class="app-icon icon-chef">🧑🏻‍🍳</div>
+                    <span class="app-name-tooltip">ChefMate</span>
+                </a>
+				<a href="https://bytestoretech-cmyk.github.io/greenlife/" target="_blank" class="app-item">
+                    <div class="app-icon icon-chef">🌱</div>
+                    <span class="app-name-tooltip">GreenLife</span>
+                </a>
+				
+				
+            </div>
+        </div>
+
+        <button class="profile-btn" onclick="window.open('https://www.patreon.com/cw/GentiluomoDigitale', '_blank')" title="Patreon">P</button>
+    </div>
+
+    <!-- Header (Results State) -->
+    <header class="header-results" id="headerResults">
+        <div class="logo-small" onclick="resetSearch()">
+            <span class="gentil">Gentil</span><span class="tech">Tech</span>
+        </div>
+        <div class="search-container-header">
+            <div class="search-input-wrapper">
+                <svg class="search-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" fill="currentColor"/>
+                </svg>
+                <input 
+                    type="text" 
+                    class="search-input" 
+                    id="searchInputHeader" 
+                    placeholder="Cerca video guide..."
+                    autocomplete="off"
+                >
+                <div class="search-actions">
+                    <button class="icon-btn" id="clearBtnHeader" style="display: none;" onclick="clearSearch('header')" title="Cancella">
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+                        </svg>
+                    </button>
+                    <button class="icon-btn" id="micBtnHeader" onclick="startVoiceSearch('header')" title="Ricerca vocale">
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
+                            <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+    </header>
+
+    <!-- Tabs Navigation -->
+    <nav class="tabs-nav" id="tabsNav">
+        <ul class="tabs-list">
+            <li class="tab-item" data-tab="video" onclick="switchTab('video')">Video</li>
+            <li class="tab-item" data-tab="tutti" onclick="switchTab('tutti')">Tutti</li>
+            <li class="tab-item" data-tab="antivirus" onclick="switchTab('antivirus')">Antivirus</li>
+            <li class="tab-item" data-tab="news" onclick="switchTab('news')">News</li>
+            <li class="tab-item" data-tab="shopping" onclick="switchTab('shopping')">Shopping</li>
+        </ul>
+    </nav>
+
+    <!-- Home State Container -->
+    <div class="container-home" id="containerHome">
+        <div class="logo-container">
+            <div class="logo-image-container">
+                <img src="GentilTech.png" alt="GentilTech Logo" class="logo-image">
+            </div>
+        </div>
+
+        <div class="search-box">
+            <div class="search-input-wrapper">
+                <svg class="search-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" fill="currentColor"/>
+                </svg>
+                <input 
+                    type="text" 
+                    class="search-input" 
+                    id="searchInputHome" 
+                    placeholder="Cerca video guide..."
+                    autocomplete="off"
+                >
+                <div class="search-actions">
+                    <button class="icon-btn" id="clearBtnHome" style="display: none;" onclick="clearSearch('home')" title="Cancella">
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+                        </svg>
+                    </button>
+                    <button class="icon-btn" id="micBtnHome" onclick="startVoiceSearch('home')" title="Ricerca vocale">
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
+                            <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="button-group">
+            <button class="btn" onclick="performSearch()">Cerca</button>
+            <button class="btn" onclick="searchInChannel('misterpc')">Cerca in Mister-PC</button>
+        </div>
+    </div>
+
+    <!-- Results Container -->
+    <div class="results-container" id="resultsContainer"></div>
+
+    <!-- Footer -->
+    <footer class="footer" id="footer">
+        <a href="#" class="footer-link">Privacy</a>
+        <a href="#" class="footer-link">Termini</a>
+        <a href="#" class="footer-link">©2026 GentilTech</a>
+    </footer>
+
+    <script>
+        let currentQuery = '';
+        let currentTab = 'video'; // Impostato video come stato iniziale
+        let recognition = null;
+        let isRecording = false;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            setupEventListeners();
+            checkSpeechRecognition();
+            
+            // Chiudi menu app se si clicca fuori
+            document.addEventListener('click', function(e) {
+                const container = document.getElementById('appLauncher');
+                const dropdown = document.getElementById('appsDropdown');
+                if (!container.contains(e.target) && dropdown.classList.contains('active')) {
+                    dropdown.classList.remove('active');
+                }
+            });
+        });
+
+        function toggleAppMenu() {
+            const dropdown = document.getElementById('appsDropdown');
+            dropdown.classList.toggle('active');
+        }
+
+        function setupEventListeners() {
+            const inputHome = document.getElementById('searchInputHome');
+            const inputHeader = document.getElementById('searchInputHeader');
+
+            inputHome.addEventListener('input', (e) => toggleClearButton('home', e.target.value));
+            inputHome.addEventListener('keypress', (e) => e.key === 'Enter' && performSearch());
+
+            inputHeader.addEventListener('input', (e) => {
+                toggleClearButton('header', e.target.value);
+                currentQuery = e.target.value;
+                updateResults();
+            });
+            inputHeader.addEventListener('keypress', (e) => e.key === 'Enter' && performSearch());
+        }
+
+        function toggleClearButton(context, value) {
+            const clearBtn = document.getElementById(`clearBtn${context.charAt(0).toUpperCase() + context.slice(1)}`);
+            clearBtn.style.display = value ? 'flex' : 'none';
+        }
+
+        function clearSearch(context) {
+            const input = document.getElementById(`searchInput${context.charAt(0).toUpperCase() + context.slice(1)}`);
+            input.value = '';
+            input.focus();
+            toggleClearButton(context, '');
+            if (context === 'header') {
+                currentQuery = '';
+                updateResults();
+            }
+        }
+
+        function performSearch() {
+            const inputHome = document.getElementById('searchInputHome');
+            const inputHeader = document.getElementById('searchInputHeader');
+            const query = inputHome.value.trim() || inputHeader.value.trim();
+
+            if (!query && currentTab !== 'antivirus' && currentTab !== 'news' && currentTab !== 'shopping') {
+                // Non mostrare l'alert se stiamo solo cambiando tab su una che non richiede query
+                return; 
+            }
+            currentQuery = query;
+
+            // Imposta Video come tab predefinita all'avvio della ricerca
+            currentTab = 'video';
+
+            document.getElementById('containerHome').classList.add('hidden');
+            document.getElementById('headerResults').classList.add('active');
+            document.getElementById('tabsNav').classList.add('active');
+            document.getElementById('resultsContainer').classList.add('active');
+            document.getElementById('footer').classList.add('hidden');
+
+            // Aggiorna graficamente la tab attiva
+            document.querySelectorAll('.tab-item').forEach(item => item.classList.remove('active'));
+            document.querySelector('[data-tab="video"]').classList.add('active');
+
+            inputHeader.value = query;
+            inputHome.value = query; // Assicura che anche l'input home abbia la query per un eventuale reset
+            updateResults();
+        }
+
+        function updateResults() {
+            const resultsContainer = document.getElementById('resultsContainer');
+            
+            // Per le tab Antivirus, News e Shopping non serve per forza una query
+            if (!currentQuery && currentTab !== 'antivirus' && currentTab !== 'news' && currentTab !== 'shopping') {
+                resultsContainer.innerHTML = '<p style="color: var(--color-text-secondary); text-align: center; padding: 40px;">Inserisci una query di ricerca</p>';
+                return;
+            }
+
+            let results = '';
+            
+            if (currentTab === 'tutti') {
+                results = generateVideoResults(true);
+            } else if (currentTab === 'video') {
+                results = generateVideoResults(false);
+            } else if (currentTab === 'antivirus') {
+                // Nuova UX: Action Card invece di redirect
+                results = `
+                    <div class="action-card">
+                        <h3>Scansione Virus</h3>
+                        <p>Analizza file e URL sospetti per rilevare malware.</p>
+                        <a href="https://www.virustotal.com/gui/home/upload" target="_blank" class="action-btn">Apri VirusTotal</a>
+                    </div>
+                `;
+            } else if (currentTab === 'news') {
+                // Nuova UX: Action Card invece di redirect
+                results = `
+                    <div class="action-card">
+                        <h3>Canale News</h3>
+                        <p>Resta aggiornato su tutte le ultime novità tech sul nostro canale Telegram.</p>
+                        <a href="https://t.me/bstpublic25" target="_blank" class="action-btn">Apri Telegram</a>
+                    </div>
+                `;
+            } else if (currentTab === 'shopping') {
+                // Nuova UX: Action Card invece di redirect
+                results = `
+                    <div class="action-card">
+                        <h3>Shopping Tech</h3>
+                        <p>Scopri le offerte software sul nostro Store Ufficiale.</p>
+                        <a href="https://bytestoretech.it/software/" target="_blank" class="action-btn">Apri Store</a>
+                    </div>
+                `;
+            }
+
+            resultsContainer.innerHTML = results;
+        }
+
+        // Funzione per rilevare se l'utente è su un dispositivo mobile
+        function isMobileDevice() {
+            return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+        }
+
+        function generateVideoResults(includeSites) {
+            const isMobile = isMobileDevice();
+            let misterpcUrl, gentiluomoUrl;
+
+            // Logica Intelligente per la ricerca video:
+            // Se su mobile, usa la ricerca globale di YouTube aggiungendo il nome del canale.
+            // Se su desktop, usa la ricerca specifica del canale (più pulita e funziona bene sul browser).
+            if (isMobile) {
+                misterpcUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent('Mister-PC Kris ' + currentQuery)}`;
+                gentiluomoUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent('Gentiluomo Digitale ' + currentQuery)}`;
+            } else {
+                misterpcUrl = `https://www.youtube.com/@Mister-Pc-Kris/search?query=${encodeURIComponent(currentQuery)}`;
+                gentiluomoUrl = `https://www.youtube.com/@gentiluomodigitale/search?query=${encodeURIComponent(currentQuery)}`;
+            }
+            
+            let html = `
+                <div class="result-item">
+                    <div class="result-url"><span class="result-favicon">▶️</span> youtube.com › @Mister-Pc-Kris</div>
+                    <a href="${misterpcUrl}" target="_blank" class="result-title">Risultati video Mister-PC Kris: "${currentQuery}"</a>
+                    <div class="result-description">Cerca "${currentQuery}" nel canale YouTube Mister-PC Kris. Guide e tutorial tech.</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-url"><span class="result-favicon">▶️</span> youtube.com › @gentiluomodigitale</div>
+                    <a href="${gentiluomoUrl}" target="_blank" class="result-title">Risultati video Gentiluomo Digitale: "${currentQuery}"</a>
+                    <div class="result-description">Cerca "${currentQuery}" nel canale YouTube Gentiluomo Digitale. Contenuti semplificati.</div>
+                </div>
+            `;
+
+            if (includeSites) {
+                html += `
+                    <div class="result-item">
+                        <div class="result-url"><span class="result-favicon">🌐</span> bytestoretech.it</div>
+                        <a href="https://bytestoretech.it" target="_blank" class="result-title">ByteStoreTech - Soluzioni Informatiche</a>
+                        <div class="result-description">Punto di riferimento per l'assistenza informatica e vendita hardware.</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-url"><span class="result-favicon">📺</span> gentiluomodigitale.it</div>
+                        <a href="https://gentiluomodigitale.it/il-canale" target="_blank" class="result-title">Il Canale - Gentiluomo Digitale</a>
+                        <div class="result-description">Tutti i contenuti video e le guide digitali semplificate sul sito ufficiale.</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-url"><span class="result-favicon">💻</span> tecnomaniaci.com</div>
+                        <a href="https://tecnomaniaci.com" target="_blank" class="result-title">Tecnomaniaci - News e Recensioni Tech</a>
+                        <div class="result-description">Ultime notizie dal mondo della tecnologia e guide all'acquisto.</div>
+                    </div>
+                `;
+            }
+            return html;
+        }
+
+        function searchInChannel(channel) {
+            const query = document.getElementById('searchInputHome').value.trim();
+            if (!query) { alert('Inserisci una query di ricerca'); return; }
+            
+            const isMobile = isMobileDevice();
+            let url;
+
+            if (channel === 'misterpc') {
+                if (isMobile) {
+                    url = `https://www.youtube.com/results?search_query=${encodeURIComponent('Mister-PC Kris ' + query)}`;
+                } else {
+                    url = `https://www.youtube.com/@Mister-Pc-Kris/search?query=${encodeURIComponent(query)}`;
+                }
+            } else {
+                // Gentiluomo Digitale
+                if (isMobile) {
+                    url = `https://www.youtube.com/results?search_query=${encodeURIComponent('Gentiluomo Digitale ' + query)}`;
+                } else {
+                    url = `https://www.youtube.com/@gentiluomodigitale/search?query=${encodeURIComponent(query)}`;
+                }
+            }
+            
+            window.open(url, '_blank');
+        }
+
+        function switchTab(tab) {
+            currentTab = tab;
+            document.querySelectorAll('.tab-item').forEach(item => item.classList.remove('active'));
+            document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
+            updateResults();
+        }
+
+        function resetSearch() {
+            document.getElementById('containerHome').classList.remove('hidden');
+            document.getElementById('headerResults').classList.remove('active');
+            document.getElementById('tabsNav').classList.remove('active');
+            document.getElementById('resultsContainer').classList.remove('active');
+            document.getElementById('footer').classList.remove('hidden');
+            document.getElementById('searchInputHome').value = '';
+            document.getElementById('searchInputHeader').value = '';
+            currentQuery = '';
+            // Al reset torniamo alla tab video come default visivo
+            switchTab('video');
+        }
+
+        function checkSpeechRecognition() {
+            if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                recognition = new SpeechRecognition();
+                recognition.lang = 'it-IT';
+                recognition.onresult = (event) => {
+                    const transcript = event.results[0][0].transcript;
+                    const activeInput = document.getElementById('containerHome').classList.contains('hidden') 
+                        ? document.getElementById('searchInputHeader') : document.getElementById('searchInputHome');
+                    activeInput.value = transcript;
+                    toggleClearButton(document.getElementById('containerHome').classList.contains('hidden') ? 'header' : 'home', transcript);
+                    // Triggera la ricerca dopo il riconoscimento vocale se l'input è quello attivo nella view dei risultati
+                    if (document.getElementById('headerResults').classList.contains('active')) {
+                        performSearch();
+                    }
+                };
+                recognition.onend = () => {
+                    stopVoiceSearch();
+                    // Assicurati che la ricerca venga eseguita anche se la registrazione si ferma prima
+                    // E che la query sia stata inserita nell'input
+                    const activeInput = document.getElementById('containerHome').classList.contains('hidden') 
+                        ? document.getElementById('searchInputHeader') : document.getElementById('searchInputHome');
+                    if (activeInput.value && document.getElementById('headerResults').classList.contains('active')) {
+                        performSearch();
+                    }
+                };
+                recognition.onerror = (event) => {
+                    console.error('Speech recognition error:', event.error);
+                    stopVoiceSearch();
+                    alert('Errore nel riconoscimento vocale: ' + event.error);
+                };
+            } else {
+                // Nascondi i pulsanti microfono se l'API non è supportata
+                document.getElementById('micBtnHome').style.display = 'none';
+                document.getElementById('micBtnHeader').style.display = 'none';
+            }
+        }
+
+        function startVoiceSearch(context) {
+            if (!recognition) {
+                alert('Il riconoscimento vocale non è supportato dal tuo browser o dispositivo.');
+                return;
+            }
+            if (isRecording) {
+                // Se è già in registrazione, la si ferma e si processa il risultato
+                stopVoiceSearch();
+                return;
+            }
+            isRecording = true;
+            document.getElementById(`micBtn${context.charAt(0).toUpperCase() + context.slice(1)}`).classList.add('recording');
+            recognition.start();
+        }
+
+        function stopVoiceSearch() {
+            isRecording = false;
+            document.querySelectorAll('.icon-btn').forEach(btn => btn.classList.remove('recording'));
+            if (recognition) recognition.stop();
+        }
+    </script>
+</body>
+</html>
